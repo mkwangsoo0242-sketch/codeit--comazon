@@ -6,7 +6,7 @@ app.use(express.json());
 
 const prisma = new PrismaClient();
 
-//users
+// users
 app.post('/users', async (req, res) => {
   const data = req.body;
   const user = await prisma.user.create({
@@ -28,12 +28,13 @@ app.get('/users/:id', async (req, res) => {
   if (user) {
     res.send(user);
   } else {
-    res.status(404).send({ message: `Cannot find given id` });
+    res.status(404).send({ message: 'Cannot find given id' });
   }
 });
 
 app.patch('/users/:id', async (req, res) => {
   const { id } = req.params;
+  // const id = req.params.id
   const data = req.body;
   const user = await prisma.user.update({
     where: { id },
@@ -42,7 +43,7 @@ app.patch('/users/:id', async (req, res) => {
   res.send(user);
 });
 
-app.delete('/users/id', async (req, res) => {
+app.delete('/users/:id', async (req, res) => {
   const { id } = req.params;
   const user = await prisma.user.delete({
     where: { id },
