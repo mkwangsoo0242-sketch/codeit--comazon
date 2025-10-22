@@ -1,0 +1,29 @@
+GET http://localhost:3000/users
+
+###
+
+POST http://localhost:3000/users
+Content-Type: application/json
+
+{
+  "email": "test-1@codeit.kr",
+  "firstName": "Test -1",
+  "lastName": "kim",
+  "address": "경기도",
+}
+
+###
+
+GET http://localhost:3000/users/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
+
+###
+PATCH http://localhost:3000/users/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
+Content-Type: application/json
+
+{
+  "firstName":"kwangsoo",
+  "address":"서울시"
+}
+
+###
+DELETE http://localhost:3000/users/3a0e2dde-a79d-44bc-a75b-1b3429a2e578

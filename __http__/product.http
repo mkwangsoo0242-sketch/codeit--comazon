@@ -1,0 +1,5 @@
+GET /products: 모든 상품 조회
+GET /products/:id: id에 해당하는 상품 조회
+POST /products: 상품 생성
+PATCH /products/:id: id에 해당하는 상품 수정
+DELETE /products/:id: id에 해당하는 상품 삭제
