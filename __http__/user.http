@@ -1,28 +1,32 @@
-GET http://localhost:3000/users
+GET http://localhost:3000/products/
 
 ###
 
-POST http://localhost:3000/users/
+POST http://localhost:3000/products/
 Content-Type:application.json
  
 {
-  "email": "test-1@codeit.kr",
-  "firstName": "Test -1",
-  "lastName": "kim",
-  "address": "경기도",
+  "name": "맥북에어",
+  "description": "2025년형",
+  "category": "electronics",
+  "price": "10000"
+  "stock": "100"
 }
 
 ###
 
-GET http://localhost:3000/users/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
+GET http://localhost:3000/products/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
 
 ###
-PATCH http://localhost:3000/users/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
-Content-Type: application/json
-
+PATCH http://localhost:3000/users/products/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
+Content-Type:application.json
+ 
 {
-  "firstName":"kwang0242",
-  "address":"서울시"
+  "name": "맥북에어",
+  "description": "2025년형",
+  "category": "electronics",
+  "price": "10000"
+  "stock": "100"
 }
 
 ###

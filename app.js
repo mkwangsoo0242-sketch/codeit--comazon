@@ -51,4 +51,41 @@ app.delete('/users/:id', async (req, res) => {
   res.send(user);
 });
 
+// products
+
+app.get('/products', async (req, res) => {
+  const data = req.body;
+  const products = await prisma.product.create();
+  res.send(products);
+});
+app.post('/products', async (req, res) => {
+  const product = await prisma.product.findMany();
+});
+
+app.get('/products/:id', async (req, res) => {
+  const id = req.params;
+  const product = await prisma.product.findUnique({
+    where: { id },
+  });
+  res.send(product);
+});
+
+app.patch('/products/:id', async (req, res) => {
+  const { id } = req.params;
+  const data = req.body;
+  const product = await prisma.product.update({
+    where: { id },
+    data,
+  });
+  res.send(product);
+});
+
+app.delete('/products/:id', async (req, res) => {
+  const { id } = req.params;
+  const product = await prisma.product.delete({
+    where: { id },
+  });
+  res.send(product);
+});
+
 app.listen(process.env.PORT || 3000, () => console.log(`Server started`));
