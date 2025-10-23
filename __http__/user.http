@@ -1,32 +1,31 @@
-GET http://localhost:3000/products/
+GET http://localhost:3000/users?order=newest&offset=0&limits=5
 
 ###
 
-POST http://localhost:3000/products/
+POST http://localhost:3000/users/
 Content-Type:application.json
  
 {
-  "name": "맥북에어",
-  "description": "2025년형",
-  "category": "electronics",
-  "price": "10000"
-  "stock": "100"
+ "email": "test-1",
+  "firstName": "test-1",
+  "lastName": "kin",
+  "address": "경기도 수원시"
 }
 
 ###
 
-GET http://localhost:3000/products/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
+GET http://localhost:3000/users/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
 
 ###
-PATCH http://localhost:3000/users/products/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
+PATCH http://localhost:3000/users/3a0e2dde-a79d-44bc-a75b-1b3429a2e578
 Content-Type:application.json
  
 {
-  "name": "맥북에어",
-  "description": "2025년형",
-  "category": "electronics",
-  "price": "10000"
-  "stock": "100"
+  "email": "test-1",
+  "firstName": "test-1",
+  "lastName": "kin",
+  "address": "경기도 수원시"
+  
 }
 
 ###

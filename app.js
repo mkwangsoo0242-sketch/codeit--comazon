@@ -1,5 +1,7 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
+import { assert } from 'superstruct';
+import { CreateUser, PatchUser } from './structs.js';
 
 const app = express();
 app.use(express.json());
@@ -9,6 +11,7 @@ const prisma = new PrismaClient();
 // users
 app.post('/users', async (req, res) => {
   const data = req.body;
+  assert(data, CreateUser);
   const user = await prisma.user.create({
     data,
   });
@@ -16,7 +19,23 @@ app.post('/users', async (req, res) => {
 });
 
 app.get('/users', async (req, res) => {
-  const users = await prisma.user.findMany();
+  const { offset = 0, limit = 0, order = 'newest' } = req.query;
+  let orderby;
+  switch (order) {
+    case 'oldest':
+      orderby = { createdAt: 'asc' };
+      break;
+    case 'newest':
+      orderby = { createdAt: 'desc' };
+      break;
+    default:
+      orderby = { createdAt: 'desc' };
+  }
+  const users = await prisma.user.findMany({
+    orderBy: orderby,
+    skip: parseInt(offset),
+    take: parseInt(limit),
+  });
   res.send(users);
 });
 
@@ -34,8 +53,8 @@ app.get('/users/:id', async (req, res) => {
 
 app.patch('/users/:id', async (req, res) => {
   const { id } = req.params;
-  // const id = req.params.id
   const data = req.body;
+  assert(data, PatchUser);
   const user = await prisma.user.update({
     where: { id },
     data,
@@ -54,13 +73,43 @@ app.delete('/users/:id', async (req, res) => {
 // products
 
 app.get('/products', async (req, res) => {
-  const data = req.body;
-  const products = await prisma.product.create();
+  const { offset = 0, limit = 0, order = 'newest', category } = req.query;
+  let orderBy;
+  switch (order) {
+    case 'priceLowest':
+      orderBy = { price: 'asc' };
+      break;
+    case 'priceHighest':
+      orderBy = { price: 'desc' };
+      break;
+    case 'oldest':
+      orderBy = { createdAt: 'asc' };
+      break;
+    default:
+      orderBy = { createdAt: 'desc' };
+  }
+  const where = category ? { category } : {};
+  const products = await prisma.product.findMany({
+    where,
+    orderBy,
+    skip: parseInt(offset),
+    take: parseInt(limit),
+  });
   res.send(products);
 });
+
 app.post('/products', async (req, res) => {
-  const product = await prisma.product.findMany();
+  const data = req.body;
+  assert(data, CreateProduct);
+  const product = await prisma.product.create({ data });
+  res.status(201).send(product);
 });
+
+app.get('/products/', async (req, res) => {
+
+
+
+
 
 app.get('/products/:id', async (req, res) => {
   const id = req.params;
@@ -73,6 +122,7 @@ app.get('/products/:id', async (req, res) => {
 app.patch('/products/:id', async (req, res) => {
   const { id } = req.params;
   const data = req.body;
+  assert(data, PatchProduct);
   const product = await prisma.product.update({
     where: { id },
     data,

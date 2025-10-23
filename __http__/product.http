@@ -1,5 +1,20 @@
-GET /products: 모든 상품 조회
-GET /products/:id: id에 해당하는 상품 조회
-POST /products: 상품 생성
+
+GET http://localhost:3000/users?order=newest&offset=0&limits=5
+
+
+###
+
+POST HTTlocalhost:3000/users?order=newest&offset=0&limits=5
+Content-Type:application.json
+ 
+{
+  "name": "맥북에어",
+  "description": "2025년형",
+  "category": "electronics",
+  "price": "10000"
+  "stock": "100"
+}
+
+
 PATCH /products/:id: id에 해당하는 상품 수정
 DELETE /products/:id: id에 해당하는 상품 삭제
