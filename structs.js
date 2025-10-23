@@ -16,22 +16,21 @@ export const CreateUser = s.object({
 export const PatchUser = s.partial(CreateUser);
 
 const CATEGORIES = [
- "FASHION",
-  "BEAUTY",
-  "SPORTS",
-  "ELECTRONICS"'
-  "HOME_INTERIOR",
-  "HOUSEHOLD_SUPPLIES",
-  "KITCHENWARE"
+  'FASHION',
+  'BEAUTY',
+  'SPORTS',
+  'ELECTRONICS',
+  'HOME_INTERIOR',
+  'HOUSEHOLD_SUPPLIES',
+  'KITCHENWARE',
 ];
 
-
 export const CreateProduct = s.object({
-    name: s.size(s.string(), 1, 60),
-    description: s.string(),
-    category: s.enums{CATEGORIES}
-    price: s.min(s.number(), 0),
-    stocks: s.min(s,integer(), 0)
-    });
+  name: s.size(s.string(), 1, 60),
+  description: s.string(),
+  category: s.enums(CATEGORIES),
+  price: s.min(s.number(), 0),
+  stocks: s.min(s.integer(), 0),
+});
 
 export const PatchProduct = s.partial(CreateProduct);

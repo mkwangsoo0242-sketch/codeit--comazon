@@ -1,7 +1,7 @@
 import express from 'express';
 import { PrismaClient } from '@prisma/client';
 import { assert } from 'superstruct';
-import { CreateUser, PatchUser } from './structs.js';
+import { CreateOrder, CreateProduct, CreateUser, PatchProduct, PatchUser } from './structs.js';
 
 const app = express();
 app.use(express.json());
@@ -10,31 +10,44 @@ const prisma = new PrismaClient();
 
 // users
 app.post('/users', async (req, res) => {
-  const data = req.body;
-  assert(data, CreateUser);
+  assert(req.body, CreateUser);
+  const { userPreference, ...userFields } = req.body;
+
   const user = await prisma.user.create({
-    data,
+    data: {
+      ...userFields,
+      userPreference: {
+        create: userPreference,
+      },
+    },
+    include: {
+      userPreference: true,
+    },
   });
+  user.user;
   res.status(201).send(user);
 });
 
 app.get('/users', async (req, res) => {
   const { offset = 0, limit = 0, order = 'newest' } = req.query;
-  let orderby;
+  let orderBy;
   switch (order) {
     case 'oldest':
-      orderby = { createdAt: 'asc' };
+      orderBy = { createdAt: 'asc' };
       break;
     case 'newest':
-      orderby = { createdAt: 'desc' };
+      orderBy = { createdAt: 'desc' };
       break;
     default:
-      orderby = { createdAt: 'desc' };
+      orderBy = { createdAt: 'desc' };
   }
   const users = await prisma.user.findMany({
-    orderBy: orderby,
+    orderBy,
     skip: parseInt(offset),
     take: parseInt(limit),
+    include: {
+      userPreference: true,
+    },
   });
   res.send(users);
 });
@@ -43,6 +56,7 @@ app.get('/users/:id', async (req, res) => {
   const id = req.params.id;
   const user = await prisma.user.findUnique({
     where: { id },
+    include: { userPreference: true },
   });
   if (user) {
     res.send(user);
@@ -53,11 +67,19 @@ app.get('/users/:id', async (req, res) => {
 
 app.patch('/users/:id', async (req, res) => {
   const { id } = req.params;
-  const data = req.body;
-  assert(data, PatchUser);
+  assert(req.body, PatchUser);
+  const { userPreference, ...userFields } = req.body;
   const user = await prisma.user.update({
     where: { id },
-    data,
+    data: {
+      ...userFields,
+      userPreference: {
+        update: userPreference,
+      },
+    },
+    include: {
+      userPreference: true,
+    },
   });
   res.send(user);
 });
@@ -71,6 +93,14 @@ app.delete('/users/:id', async (req, res) => {
 });
 
 // products
+app.post('/products', async (req, res) => {
+  const data = req.body;
+  assert(data, CreateProduct);
+  const product = await prisma.product.create({
+    data,
+  });
+  res.status(201).send(product);
+});
 
 app.get('/products', async (req, res) => {
   const { offset = 0, limit = 0, order = 'newest', category } = req.query;
@@ -85,6 +115,9 @@ app.get('/products', async (req, res) => {
     case 'oldest':
       orderBy = { createdAt: 'asc' };
       break;
+    case 'newest':
+      orderBy = { createdAt: 'desc' };
+      break;
     default:
       orderBy = { createdAt: 'desc' };
   }
@@ -98,21 +131,8 @@ app.get('/products', async (req, res) => {
   res.send(products);
 });
 
-app.post('/products', async (req, res) => {
-  const data = req.body;
-  assert(data, CreateProduct);
-  const product = await prisma.product.create({ data });
-  res.status(201).send(product);
-});
-
-app.get('/products/', async (req, res) => {
-
-
-
-
-
 app.get('/products/:id', async (req, res) => {
-  const id = req.params;
+  const { id } = req.params;
   const product = await prisma.product.findUnique({
     where: { id },
   });
@@ -136,6 +156,30 @@ app.delete('/products/:id', async (req, res) => {
     where: { id },
   });
   res.send(product);
+});
+
+// Orders
+app.get('/orders', async (req, res) => {
+  const data = prisma.order.findMany();
+  res.send(data);
+});
+
+app.post('/orders', async (req, res) => {
+  assert(req.body, CreateOrder);
+  const { orderItems, ...orderProperties } = req.body;
+  const order = await prisma.order.create({
+    data: {
+      ...orderProperties,
+      orderItems: {
+        create: orderItems,
+      },
+    },
+    include: {
+      orderItems: true,
+    },
+  });
+
+  res.send(order);
 });
 
 app.listen(process.env.PORT || 3000, () => console.log(`Server started`));
