@@ -1,20 +1,40 @@
-
-GET http://localhost:3000/users?order=newest&offset=0&limits=5
-
+GET http://localhost:3000/products
 
 ###
 
-POST HTTlocalhost:3000/users?order=newest&offset=0&limits=5
-Content-Type:application.json
- 
+GET http://localhost:3000/products?order=newest
+
+###
+
+GET http://localhost:3000/products?order=priceLowest&category=패션의류
+
+###
+
+GET http://localhost:3000/products/1e112c02-7c92-4d52-b76e-485e41e3f64d
+
+###
+
+POST http://localhost:3000/products
+Content-Type: application/json
+
 {
-  "name": "맥북에어",
-  "description": "2025년형",
-  "category": "electronics",
-  "price": "10000"
-  "stock": "100"
+  "name": "코드잇 후디",
+  "description": "코드잇 로고가 새겨진 보라색 후디.",
+  "price": 39000,
+  "stock": 30,
+  "category": "패션의류"
 }
 
+###
 
-PATCH /products/:id: id에 해당하는 상품 수정
-DELETE /products/:id: id에 해당하는 상품 삭제
+PATCH http://localhost:3000/products/978e4796-43a8-428e-8e2c-ad5cc2dc0564
+Content-Type: application/json
+
+{
+  "name": "코드잇 후드티",
+  "price": 29000
+}
+
+###
+
+DELETE http://localhost:3000/products/1cc006a0-82a3-4e70-8d92-974d1ea9c3af
