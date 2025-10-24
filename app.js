@@ -1,5 +1,5 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Prisma, PrismaClient } from '@prisma/client';
 import { assert } from 'superstruct';
 import { CreateOrder, CreateProduct, CreateUser, PatchProduct, PatchUser } from './structs.js';
 
@@ -8,89 +8,119 @@ app.use(express.json());
 
 const prisma = new PrismaClient();
 
+function asyncHandler(handler) {
+  return async function (req, res) {
+    try {
+      await handler(req, res);
+    } catch (e) {
+      console.error(e);
+
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2025') {
+        res.sendStatus(404);
+      } else if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+        res.status(400).send({ message: e.message });
+      } else if (e.name === 'StructError') {
+        res.status(400).send({ message: e.message });
+      } else {
+        res.status(500).send({ message: e.message });
+      }
+    }
+  };
+}
+
 // users
-app.post('/users', async (req, res) => {
-  assert(req.body, CreateUser);
-  const { userPreference, ...userFields } = req.body;
+app.post(
+  '/users',
+  asyncHandler(async (req, res) => {
+    assert(req.body, CreateUser);
+    const { userPreference, ...userFields } = req.body;
 
-  const user = await prisma.user.create({
-    data: {
-      ...userFields,
-      userPreference: {
-        create: userPreference,
+    const user = await prisma.user.create({
+      data: {
+        ...userFields,
+        userPreference: {
+          create: userPreference,
+        },
       },
-    },
-    include: {
-      userPreference: true,
-    },
-  });
-  user.user;
-  res.status(201).send(user);
-});
+      include: {
+        userPreference: true,
+      },
+    });
+    res.status(201).send(user);
+  }),
+);
 
-app.get('/users', async (req, res) => {
-  const { offset = 0, limit = 0, order = 'newest' } = req.query;
-  let orderBy;
-  switch (order) {
-    case 'oldest':
-      orderBy = { createdAt: 'asc' };
-      break;
-    case 'newest':
-      orderBy = { createdAt: 'desc' };
-      break;
-    default:
-      orderBy = { createdAt: 'desc' };
-  }
-  const users = await prisma.user.findMany({
-    orderBy,
-    skip: parseInt(offset),
-    take: parseInt(limit),
-    include: {
-      userPreference: true,
-    },
-  });
-  res.send(users);
-});
+app.get(
+  '/users',
+  asyncHandler(async (req, res) => {
+    const { offset = 0, limit = 0, order = 'newest' } = req.query;
+    let orderBy;
+    switch (order) {
+      case 'oldest':
+        orderBy = { createdAt: 'asc' };
+        break;
+      case 'newest':
+        orderBy = { createdAt: 'desc' };
+        break;
+      default:
+        orderBy = { createdAt: 'desc' };
+    }
+    const users = await prisma.user.findMany({
+      orderBy,
+      skip: parseInt(offset),
+      take: parseInt(limit),
+      include: {
+        userPreference: true,
+      },
+    });
+    res.send(users);
+  }),
+);
 
-app.get('/users/:id', async (req, res) => {
-  const id = req.params.id;
-  const user = await prisma.user.findUnique({
-    where: { id },
-    include: { userPreference: true },
-  });
-  if (user) {
+app.get(
+  '/users/:id',
+  asyncHandler(async (req, res) => {
+    const id = req.params.id;
+    const user = await prisma.user.findUniqueOrThrow({
+      where: { id },
+      include: { userPreference: true },
+    });
     res.send(user);
-  } else {
-    res.status(404).send({ message: 'Cannot find given id' });
-  }
-});
+  }),
+);
 
-app.patch('/users/:id', async (req, res) => {
-  const { id } = req.params;
-  assert(req.body, PatchUser);
-  const { userPreference, ...userFields } = req.body;
-  const user = await prisma.user.update({
-    where: { id },
-    data: {
-      ...userFields,
-      userPreference: {
-        update: userPreference,
+app.patch(
+  '/users/:id',
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    assert(req.body, PatchUser);
+    const { userPreference, ...userFields } = req.body;
+    const user = await prisma.user.update({
+      where: { id },
+      data: {
+        ...userFields,
+        userPreference: {
+          update: userPreference,
+        },
       },
-    },
-    include: {
-      userPreference: true,
-    },
-  });
-  res.send(user);
-});
+      include: {
+        userPreference: true,
+      },
+    });
+    res.send(user);
+  }),
+);
 
-app.delete('/users/:id', async (req, res) => {
-  const { id } = req.params;
-  const user = await prisma.user.delete({
-    where: { id },
-  });
-  res.send(user);
-});
+app.delete(
+  '/users/:id',
+  asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const user = await prisma.user.delete({
+      where: { id },
+    });
+    res.send(user);
+  }),
+);
 
 // products
 app.post('/products', async (req, res) => {
@@ -188,28 +218,29 @@ app.post('/orders', async (req, res) => {
     return res.status(500).send({ message: 'Insufficient Stock' });
   }
 
-  await Promise.all(
-    productIds.map((id) => {
-      return prisma.product.update({
-        where: { id },
-        data: { stock: { decrement: getQuantity(id) } },
-      });
-    }),
-  );
-
-  const order = await prisma.order.create({
-    data: {
-      user: {
-        connect: { id: orderProperties.userId },
-      },
-      orderItems: {
-        create: orderItems,
-      },
-    },
-    include: {
-      orderItems: true,
-    },
+  const queries = productIds.map((id) => {
+    return prisma.product.update({
+      where: { id },
+      data: { stock: { decrement: getQuantity(id) } },
+    });
   });
+
+  const [order] = await prisma.$transaction([
+    prisma.order.create({
+      data: {
+        user: {
+          connect: { id: orderProperties.userId },
+        },
+        orderItems: {
+          create: orderItems,
+        },
+      },
+      include: {
+        orderItems: true,
+      },
+    }),
+    ...queries,
+  ]);
 
   res.send(order);
 });
